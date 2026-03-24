@@ -1,0 +1,65 @@
+Improve this React + Tailwind CSS page to look professional, modern, and clean with a balanced dark theme suitable for a corporate inventory system.
+
+Design Requirements:
+
+Avoid pure black (#000000) for large areas — use layered dark grays like:
+
+Background: #0f172a (slate-900)
+
+Secondary: #111827 (gray-900)
+
+Card: #1e293b (slate-800)
+
+The design should feel lightweight and breathable, not heavy or overly dark.
+
+Use subtle contrast between sections to create depth (background vs card vs inputs).
+
+Accent color should be soft cyan or blue, used minimally for:
+
+focus states
+
+buttons
+
+links
+
+Increase whitespace and spacing for a clean SaaS look.
+
+Typography should feel clear and readable, not too dim:
+
+headings: bright white
+
+body text: soft gray (text-slate-400)
+
+Inputs should be:
+
+slightly lighter than the card
+
+with soft borders (border-slate-600)
+
+clean focus ring
+
+Buttons should look premium and soft, not glowing too much.
+
+Reduce excessive glow and shadows — keep effects minimal and elegant.
+
+Navbar should be simple and clean, with a slightly different shade than the background.
+
+The login card should feel elevated but not glowing heavily.
+
+Style Goal:
+
+Similar to modern SaaS dashboards (Stripe, Vercel, Linear)
+
+Clean, minimal, and professional
+
+Slightly futuristic but still corporate-friendly
+
+Technical Requirements:
+
+Use React functional components
+
+Use Tailwind CSS only
+
+Keep the layout responsive
+
+Improve styling only, do not remove structure
