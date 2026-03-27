@@ -14,7 +14,16 @@ export default {
       borderRadius: {
         xl: "0.75rem",
         "2xl": "1rem",
-      }
+      },
+      keyframes: {
+        "pop-out": {
+          "0%": { transform: "scale(0.9)", opacity: "0" },
+          "100%": { transform: "scale(1)", opacity: "1" },
+        },
+      },
+      animation: {
+        "pop-out": "pop-out 0.2s ease-out",
+      },
     },
   },
   plugins: [],

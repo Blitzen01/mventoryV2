@@ -1,133 +1,305 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../api/sidebar.jsx";
-import { FiUsers, FiUserPlus, FiShield, FiUserCheck, FiUserX, FiTrash2, FiRefreshCcw, FiKey, FiSearch, FiMoreVertical } from "react-icons/fi";
+import {
+  FiUserPlus,
+  FiShield,
+  FiUserX,
+  FiTrash2,
+  FiRefreshCcw,
+  FiEye,
+  FiEdit,
+} from "react-icons/fi";
+
+// ✅ MODALS
+import {
+  ViewUserModal,
+  EditUserModal,
+  ArchiveUserModal,
+  AddUserModal,
+} from "../components/overlays/UserModals.jsx";
 
 function UserManagement() {
   const [users, setUsers] = useState([]);
-  const [view, setView] = useState("active"); // 'active' or 'archived'
+  const [view, setView] = useState("active");
   const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState(null);
+
+  // ✅ MODALS
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showNewModal, setShowNewModal] = useState(false);
+
+  // 🔁 FETCH USERS (WITH DETAILS)
+  const fetchUsers = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:8000/api/users?status=${view}`
+      );
+      const data = await res.json();
+
+      // ✅ ensure detail exists
+      const normalized = data.map((u) => ({
+        ...u,
+        detail: u.detail || {},
+      }));
+
+      setUsers(normalized);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to load users");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Fetch users from your PHP API
-    fetch(`http://localhost/api/users.php?status=${view}`)
-      .then(res => res.json())
-      .then(data => setUsers(data))
-      .catch(err => console.error("Error:", err));
+    fetchUsers();
   }, [view]);
 
+  // 🗃 ARCHIVE
+  const handleArchive = async (id) => {
+    if (!confirm("Archive this user?")) return;
+
+    setActionLoading(id);
+    try {
+      await fetch(`http://127.0.0.1:8000/api/users/${id}/archive`, {
+        method: "POST",
+      });
+      fetchUsers();
+    } catch {
+      alert("Failed to archive user");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // ♻️ RESTORE
+  const handleRestore = async (id) => {
+    if (!confirm("Restore this user?")) return;
+
+    setActionLoading(id);
+    try {
+      await fetch(`http://127.0.0.1:8000/api/users/${id}/restore`, {
+        method: "POST",
+      });
+      fetchUsers();
+    } catch {
+      alert("Failed to restore user");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // 🗑 DELETE
+  const handleDelete = async (id) => {
+    if (!confirm("Delete permanently?")) return;
+
+    setActionLoading(id);
+    try {
+      await fetch(`http://127.0.0.1:8000/api/users/${id}`, {
+        method: "DELETE",
+      });
+      fetchUsers();
+    } catch {
+      alert("Failed to delete user");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // 🔍 SEARCH (SAFE)
+  const filteredUsers = users.filter((user) => {
+    const email = user.email?.toLowerCase() || "";
+    const role = user.detail?.role?.toLowerCase() || "";
+    const name = `${user.first_name || ""} ${user.last_name || ""}`.toLowerCase();
+
+    return (
+      email.includes(searchQuery.toLowerCase()) ||
+      role.includes(searchQuery.toLowerCase()) ||
+      name.includes(searchQuery.toLowerCase())
+    );
+  });
+
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white font-sans flex overflow-hidden">
-      <aside className="w-64 bg-[#111827] border-r border-slate-800 hidden md:flex flex-col">
+    <div className="min-h-screen bg-[#0f172a] text-white flex overflow-hidden">
+      {/* SIDEBAR */}
+      <aside className="w-64 bg-[#111827] border-r border-slate-800 hidden md:flex">
         <Sidebar />
       </aside>
 
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
-        {/* TOPBAR */}
-        <header className="bg-[#111827] border-b border-slate-800 px-6 py-4 flex justify-between items-center shrink-0 sticky top-0 z-20">
+        {/* HEADER */}
+        <header className="bg-[#111827] border-b border-slate-800 px-6 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <FiShield className="text-cyan-400 text-xl animate-pulse" />
-            <h2 className="text-lg font-semibold text-white tracking-tight">Access Control</h2>
+            <FiShield className="text-cyan-400 text-xl" />
+            <h2 className="text-lg font-semibold">Access Control</h2>
           </div>
-          <div className="flex gap-4">
-             <button 
-                onClick={() => setView("active")}
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-black tracking-widest transition-all ${view === 'active' ? 'bg-cyan-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
-             >
-                ACTIVE ACCOUNTS
-             </button>
-             <button 
-                onClick={() => setView("archived")}
-                className={`px-4 py-1.5 rounded-lg text-[10px] font-black tracking-widest transition-all ${view === 'archived' ? 'bg-rose-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
-             >
-                ARCHIVE LOG
-             </button>
+
+          <div className="flex gap-3">
+            <button
+              onClick={() => setView("active")}
+              className={`px-3 py-1 rounded text-xs ${
+                view === "active" ? "bg-cyan-600" : "text-slate-400"
+              }`}
+            >
+              ACTIVE
+            </button>
+
+            <button
+              onClick={() => setView("archived")}
+              className={`px-3 py-1 rounded text-xs ${
+                view === "archived" ? "bg-rose-600" : "text-slate-400"
+              }`}
+            >
+              ARCHIVED
+            </button>
           </div>
         </header>
 
         {/* CONTENT */}
-        <main className="p-8 flex-1 overflow-y-auto space-y-6">
-          <div className="flex justify-between items-end">
-            <div>
-              <p className="text-[10px] uppercase text-slate-500 font-black tracking-[0.2em]">Personnel Management</p>
-              <h1 className="text-2xl font-black text-white mt-1">
-                {view === 'active' ? 'System Users' : 'Archived Records'}
-              </h1>
-            </div>
-            <button className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-5 py-2.5 rounded-xl text-[10px] font-black transition-all shadow-lg shadow-cyan-600/10 uppercase tracking-widest">
-              <FiUserPlus /> New User
+        <main className="p-6 flex-1 overflow-y-auto">
+          {/* TOP */}
+          <div className="flex justify-between mb-4">
+            <h1 className="text-xl font-bold">
+              {view === "active" ? "Users" : "Archived Users"}
+            </h1>
+
+            <button
+              onClick={() => setShowNewModal(true)}
+              className="bg-cyan-600 px-4 py-2 rounded text-xs flex items-center gap-2"
+            >
+              <FiUserPlus /> Add
             </button>
           </div>
 
-          {/* USER TABLE */}
-          <div className="bg-[#1e293b] rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
-            <div className="p-4 border-b border-slate-800 bg-[#111827]/50 flex justify-between">
-                <div className="relative w-72">
-                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs" />
-                    <input 
-                        type="text" 
-                        placeholder="SEARCH BY EMAIL OR ROLE..."
-                        className="bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-2 pl-10 text-[10px] font-bold text-slate-200 w-full focus:ring-1 focus:ring-cyan-500 outline-none"
-                    />
-                </div>
-            </div>
+          {/* SEARCH */}
+          <input
+            type="text"
+            placeholder="Search..."
+            className="mb-4 w-full p-2 bg-slate-800 rounded text-sm"
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
 
-            <table className="w-full text-left">
-              <thead>
-                <tr className="bg-[#111827]/30 text-slate-500 text-[10px] uppercase tracking-widest font-black border-b border-slate-800">
-                  <th className="px-8 py-4">User Identity</th>
-                  <th className="px-6 py-4">Security Role</th>
-                  <th className="px-6 py-4 text-center">Status</th>
-                  <th className="px-8 py-4 text-right">Actions</th>
+          {/* TABLE */}
+          <table className="w-full bg-[#111827] border border-slate-700 text-sm">
+            <thead>
+              <tr className="text-slate-400">
+                <th className="p-2 text-left">Name</th>
+                <th className="p-2 text-left">Email</th>
+                <th className="p-2 text-left">Role</th>
+                <th className="p-2 text-left">Status</th>
+                <th className="p-2 text-center">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="text-center p-4">
+                    Loading...
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800">
-                {users.length > 0 ? users.map((user) => (
-                  <tr key={user.user_id} className="hover:bg-slate-800/40 transition-colors group">
-                    <td className="px-8 py-5">
-                      <div className="flex flex-col">
-                        <span className="text-sm font-bold text-white tracking-tight">{user.email}</span>
-                        <span className="text-[9px] text-slate-500 font-mono mt-0.5 uppercase">ID: {user.user_id}</span>
-                      </div>
+              ) : filteredUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="text-center p-4">
+                    No users found
+                  </td>
+                </tr>
+              ) : (
+                filteredUsers.map((user) => (
+                  <tr key={user.id} className="border-t border-slate-700">
+                    <td className="p-2">
+                      {user.name || ""}
                     </td>
-                    <td className="px-6 py-5">
-                      <span className={`text-[10px] font-black px-2.5 py-1 rounded border ${
-                        user.role === 'Admin' ? 'border-cyan-500/30 text-cyan-400 bg-cyan-500/5' : 'border-slate-700 text-slate-400 bg-slate-800'
-                      } uppercase tracking-tighter`}>
-                        {user.role}
-                      </span>
+
+                    <td className="p-2">{user.email || "-"}</td>
+
+                    <td className="p-2">
+                      {user.detail?.role || "-"}
                     </td>
-                    <td className="px-6 py-5 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <div className={`w-1.5 h-1.5 rounded-full ${user.deleted_at ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]' : 'bg-emerald-500 shadow-[0_0_8px_#10b981]'}`}></div>
-                        <span className="text-[10px] font-black uppercase text-slate-400">{user.deleted_at ? 'Archived' : 'Active'}</span>
-                      </div>
+
+                    <td className="p-2">
+                      {user.deleted_at ? "Archived" : "Active"}
                     </td>
-                    <td className="px-8 py-5 text-right">
-                      <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        {view === 'active' ? (
-                            <>
-                                <button title="Change Password" data-tippy-content="Reset Password" className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-lg border border-slate-700"><FiKey size={14}/></button>
-                                <button title="Archive" className="p-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 rounded-lg border border-rose-500/30"><FiUserX size={14}/></button>
-                            </>
-                        ) : (
-                            <>
-                                <button title="Restore" className="p-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 rounded-lg border border-emerald-500/30"><FiRefreshCcw size={14}/></button>
-                                <button title="Wipe" className="p-2 bg-rose-600 text-white rounded-lg border border-rose-700 shadow-lg"><FiTrash2 size={14}/></button>
-                            </>
-                        )}
-                      </div>
+
+                    <td className="p-2 flex justify-center gap-2">
+                      <button
+                        onClick={() => {
+                          setSelectedUser(user);
+                          setShowViewModal(true);
+                        }}
+                        className="bg-blue-600 p-1 rounded"
+                      >
+                        <FiEye />
+                      </button>
+
+                      {view === "active" && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setSelectedUser(user);
+                              setShowEditModal(true);
+                            }}
+                            className="bg-green-600 p-1 rounded"
+                          >
+                            <FiEdit />
+                          </button>
+
+                          <button
+                            onClick={() => handleArchive(user.id)}
+                            className="bg-rose-600 p-1 rounded"
+                          >
+                            <FiUserX />
+                          </button>
+                        </>
+                      )}
+
+                      {view === "archived" && (
+                        <>
+                          <button
+                            onClick={() => handleRestore(user.id)}
+                            className="bg-cyan-600 p-1 rounded"
+                          >
+                            <FiRefreshCcw />
+                          </button>
+
+                          <button
+                            onClick={() => handleDelete(user.id)}
+                            className="bg-red-700 p-1 rounded"
+                          >
+                            <FiTrash2 />
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
-                )) : (
-                    <tr>
-                        <td colSpan="4" className="px-8 py-12 text-center text-slate-500 text-[10px] font-black uppercase tracking-[0.3em]">No personnel records detected</td>
-                    </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))
+              )}
+            </tbody>
+          </table>
         </main>
       </div>
+
+      {/* MODALS */}
+      <ViewUserModal
+        isOpen={showViewModal}
+        onClose={() => setShowViewModal(false)}
+        user={selectedUser}
+      />
+
+      <EditUserModal
+        isOpen={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        user={selectedUser}
+      />
+
+      <AddUserModal
+        isOpen={showNewModal}
+        onClose={() => setShowNewModal(false)}
+      />
     </div>
   );
 }
