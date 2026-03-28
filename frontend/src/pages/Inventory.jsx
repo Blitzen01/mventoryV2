@@ -23,25 +23,6 @@ import { saveAs } from "file-saver";
 import * as XLSX from "xlsx";
 import JSZip from "jszip";
 
-const mockData = [
-  {
-    id: 1,
-    asset_id: "SYSTMNT-9",
-    item_name: "AMD Ryzen 5 5500 (Tray)",
-    brand: "AMD",
-    model: "Ryzen 5 5500 (Tray)",
-    category_name: "COMPUTER SETS",
-    assigned_to: "PURCHASING | MAAM MARICHEL",
-    condition_status: "NEW",
-    status: "DEPLOYED",
-    serial: "N/A",
-    qty: 1,
-    cost: 24055,
-    specs: "CPU: Ryzen 5 5500 RAM: 8GB HIKSEMI MOTHERBOARD: Gigabyte A520M-K STORAGE: 512GB SSD GPU: Biostar GT730 2GB PSU: 550W OS: Windows 10",
-    remarks: "Allocated from 'EDD' to 'Purchasing | Maam Marichel' by deguzman.",
-  },
-];
-
 const Inventory = () => {
   const [assets, setAssets] = useState(mockData);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -130,7 +111,7 @@ const Inventory = () => {
       </aside>
 
       <div className="flex-1 flex flex-col">
-        <header className="bg-[#111827] border-b border-slate-800 px-6 py-4 flex justify-between items-center">
+        <header className="bg-gray-900/80 backdrop-blur border-b border-slate-700 px-6 py-4 flex justify-between items-center sticky top-0 z-20">
           <h2 className="text-lg font-semibold flex items-center gap-2 text-white">
             <FiArchive className="text-cyan-400" /> ASSET INVENTORY
           </h2>

@@ -124,17 +124,17 @@ function UserManagement() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white flex overflow-hidden">
+    <div className="min-h-screen bg-slate-900 text-slate-200 font-sans flex overflow-hidden">
       {/* SIDEBAR */}
-      <aside className="w-64 bg-[#111827] border-r border-slate-800 hidden md:flex">
+      <aside className="w-64 bg-gray-900 border-r border-slate-700 flex-shrink-0 hidden md:flex flex-col">
         <Sidebar />
       </aside>
 
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
         {/* HEADER */}
-        <header className="bg-[#111827] border-b border-slate-800 px-6 py-4 flex justify-between items-center">
+        <header className="bg-gray-900/80 backdrop-blur border-b border-slate-700 px-6 py-4 flex justify-between items-center sticky top-0 z-20">
           <div className="flex items-center gap-3">
-            <FiShield className="text-cyan-400 text-xl" />
+            <FiShield className="text-cyan-500 text-xl" />
             <h2 className="text-lg font-semibold">Access Control</h2>
           </div>
 

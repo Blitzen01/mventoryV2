@@ -10,6 +10,14 @@ import {
 import { FaPesoSign } from "react-icons/fa6";
 
 function Dashboard() {
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+
+    if (!user) {
+      navigate("/"); // redirect to login
+    }
+  }, []);
+  
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [data, setData] = useState({
     total_users: 0,

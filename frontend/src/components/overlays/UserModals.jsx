@@ -301,6 +301,9 @@ export const ArchiveUserModal = ({ isOpen, onClose, user, onArchive }) => {
   );
 };
 
+// ==============================
+// ADD USER MODAL
+// ==============================
 export const AddUserModal = ({ isOpen, onClose, onCreate }) => {
   if (!isOpen) return null;
 

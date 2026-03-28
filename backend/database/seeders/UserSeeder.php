@@ -11,7 +11,7 @@ class UserSeeder extends Seeder
     {
         DB::table('users')->insert([
             [
-                // 'id' => 4,
+                // 'id' => 1,
                 'name' => 'ADMIN ACCOUNT',
                 'email' => 'admin@gmail.com',
                 'password' => '$2y$10$qKfllJ6.qy8RfwQYy8ZEOe0OmhmiaLMl05/zVzm4/rjrnQWVo3KHi',
@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
                 // 'updated_at' => now(),
             ],
             [
-                // 'id' => 7,
+                // 'id' => 2,
                 'name' => 'Viewer Account',
                 'email' => 'viewer@gmail.com',
                 'password' => '$2y$10$762v8vmJLw.QQuMUtDoK6eEv9hLF/M970gI7i17tr18FYDpZSLy5C',
@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
                 // 'updated_at' => now(),
             ],
             [
-                // 'id' => 8,
+                // 'id' => 3,
                 'name' => 'Danilo Abancia Jr.',
                 'email' => 'akosidhandhan07@gmail.com',
                 'password' => '$2y$10$Dsoqre70PMaEC7VsyFRjFeJ6qQvMLhy2bscifVQWy.UuSPjR4v/i2',
@@ -35,7 +35,7 @@ class UserSeeder extends Seeder
                 // 'updated_at' => now(),
             ],
             [
-                // 'id' => 9,
+                // 'id' => 4,
                 'name' => 'Ron Justin De Guzman',
                 'email' => 'ronjustin22@gmail.com',
                 'password' => '$2y$10$40XUu4uDhR6sA.CntW1HJOHgOeZl9ZiziOL0NhL8n9BATTubqjePC',
@@ -43,7 +43,7 @@ class UserSeeder extends Seeder
                 // 'updated_at' => now(),
             ],
             [
-                // 'id' => 10,
+                // 'id' => 5,
                 'name' => 'Herminio Trinidad',
                 'email' => 'itdept@michaela.com.ph',
                 'password' => '$2y$10$WrBT95OdglRbir5i3XuCN.gHsmnLKWKcmSepaI2N/aY1mAZ2NnTEa',
@@ -51,7 +51,7 @@ class UserSeeder extends Seeder
                 // 'updated_at' => now(),
             ],
             [
-                // 'id' => 12,
+                // 'id' => 6,
                 'name' => 'Super Admin Account',
                 'email' => 'super.admin@gmail.com',
                 'password' => '$2y$10$SjCJmJhVXaSnhBGsT9mvTO6YZrTLvzL6kKZqvaPVb8ARurpiML.Fe',
@@ -59,7 +59,7 @@ class UserSeeder extends Seeder
                 // 'updated_at' => now(),
             ],
             [
-                // 'id' => 17,
+                // 'id' => 7,
                 'name' => 'Justine Feranil',
                 'email' => 'justine@gmail.com',
                 'password' => '$2y$10$XiFg8IT/uIcBXwv5qUckiuDSDSodH18O7b8Fw7g/Hri9hSqB6kK62',

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react"; // ✅ added useState
 import Footer from "./Footer.jsx";
 import Logo from "./Logo.jsx";
 import { useNavigate } from "react-router-dom";
@@ -6,9 +6,31 @@ import { useNavigate } from "react-router-dom";
 function Login() {
   const navigate = useNavigate();
 
+  // ✅ NEW STATES
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  // ✅ TEMP USER (replace later with backend)
+  const userData = {
+    username: "admin",
+    password: "123456",
+    role: "admin"
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    navigate("/dashboard");
+
+    // ✅ LOGIN CHECK
+    if (username === userData.username && password === userData.password) {
+
+      // ✅ SAVE SESSION
+      localStorage.setItem("user", JSON.stringify(userData));
+
+      navigate("/dashboard");
+    } else {
+      setError("Invalid username or password");
+    }
   };
 
   return (
@@ -88,6 +110,13 @@ function Login() {
                   </p>
                 </div>
 
+                {/* ❌ ERROR MESSAGE */}
+                {error && (
+                  <div className="mb-4 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
+                    {error}
+                  </div>
+                )}
+
                 {/* Form */}
                 <form className="space-y-6" onSubmit={handleSubmit}>
 
@@ -100,6 +129,8 @@ function Login() {
                     <input
                       type="text"
                       placeholder="username.example"
+                      value={username} // ✅ bind
+                      onChange={(e) => setUsername(e.target.value)} // ✅ update
                       className="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-3 text-sm
                       text-white placeholder:text-slate-500
                       focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500
@@ -116,6 +147,8 @@ function Login() {
                     <input
                       type="password"
                       placeholder="••••••••"
+                      value={password} // ✅ bind
+                      onChange={(e) => setPassword(e.target.value)} // ✅ update
                       className="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-3 text-sm
                       text-white placeholder:text-slate-500
                       focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500
