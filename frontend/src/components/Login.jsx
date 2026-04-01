@@ -12,24 +12,41 @@ function Login() {
   const [error, setError] = useState("");
 
   // ✅ TEMP USER (replace later with backend)
-  const userData = {
-    username: "admin",
-    password: "123456",
-    role: "admin"
-  };
+  // const userData = {
+  //   username: "admin",
+  //   password: "123456",
+  //   role: "admin"
+  // };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    // ✅ LOGIN CHECK
-    if (username === userData.username && password === userData.password) {
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          username: username,
+          password: password
+        })
+      });
 
-      // ✅ SAVE SESSION
-      localStorage.setItem("user", JSON.stringify(userData));
+      const data = await response.json();
 
-      navigate("/dashboard");
-    } else {
-      setError("Invalid username or password");
+      if (response.ok) {
+        // ✅ SAVE SESSION
+        localStorage.setItem("user", JSON.stringify(data.user_details));
+
+        navigate("/dashboard");
+      } else {
+        setError(data.message || "Login failed");
+      }
+
+    } catch (err) {
+      setError("Server error");
     }
   };
 

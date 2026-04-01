@@ -11,10 +11,11 @@ class AuthController extends Controller
     {
         $credentials = $request->only('username', 'password');
 
-        // ✅ check user in database
+
+        // ✅ This automatically checks hashed password
         if (Auth::attempt($credentials)) {
 
-            $user = Auth::user();
+            $user = Auth::user()->user_details; // eager load details
 
             return response()->json([
                 'status' => 'success',
@@ -24,7 +25,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'error',
-            'message' => 'Invalid credentials'
+            'message' => 'Invalid username or password'
         ], 401);
     }
 }
